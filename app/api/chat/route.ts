@@ -4,6 +4,7 @@ import { getChunks, pick, coreFacts } from '../../../lib/chat/knowledge';
 // Чатбот „Помощник на ЦСОП“ — Gemini API, ключът е само на сървъра (.env.local):
 //   GEMINI_API_KEY=...            (задължително; без него бутонът на чата не се показва)
 //   GEMINI_MODEL=gemini-flash-latest   (по желание)
+//   GEMINI_FALLBACK_MODEL=gemini-flash-lite-latest   (по желание — резервен модел)
 //   SITE_INTERNAL_URL=http://127.0.0.1:3001   (по желание — откъде ботът чете страниците)
 export const dynamic = 'force-dynamic';
 
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
   if (!last || last.role !== 'user' || !last.text) return NextResponse.json({ ok: false, error: 'bad' }, { status: 400 });
 
   const ip = req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
-  if (limited(ip)) return NextResponse.json({ ok: false, error: 'rate' }, { status: 429 });
+  if (limited(ip)) return NextResponse.json({ ok: false, error: 'rate' });
 
   const origin = process.env.SITE_INTERNAL_URL || (process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : new URL(req.url).origin);
   // търсим по последния въпрос; ако е много кратък („а за събота?“), добавяме и предишния
@@ -76,37 +77,53 @@ export async function POST(req: Request) {
     'ОТ САЙТА:\n' + (found.length ? found.map((c) => `[${c.title} | ${c.url}]\n${c.text}`).join('\n\n') : '(няма намерени откъси за този въпрос)'),
   ].join('\n\n');
 
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: msgs.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] })),
-        generationConfig: { temperature: 0.3, maxOutputTokens: 600 },
-      }),
-      signal: AbortSignal.timeout(25_000),
-      cache: 'no-store',
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      console.error('[chat] gemini', res.status, JSON.stringify(j?.error || {}).slice(0, 300));
-      return NextResponse.json({ ok: false, error: res.status === 429 ? 'busy' : 'ai' }, { status: 502 });
+  // основен модел + резервен: ако основният върне грешка или празен отговор, питаме резервния
+  const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-flash-latest', process.env.GEMINI_FALLBACK_MODEL || 'gemini-flash-lite-latest'])];
+  const contents = msgs.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] }));
+  let reply = '';
+  let busy = false;
+  for (const model of models) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents,
+          // новите модели „мислят“ и мисленето се брои в maxOutputTokens — при малък лимит
+          // целият бюджет отива за мислене и отговорът излиза празен; затова лимитът е по-голям
+          // (дължината на самия отговор се пази от правило 2)
+          generationConfig: { temperature: 0.3, maxOutputTokens: 4096 },
+        }),
+        signal: AbortSignal.timeout(25_000),
+        cache: 'no-store',
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 429) busy = true;
+        console.error('[chat] gemini', model, res.status, JSON.stringify(j?.error || {}).slice(0, 300));
+        continue;
+      }
+      const cand = j?.candidates?.[0];
+      reply = (cand?.content?.parts || [])
+        .filter((p: { text?: string; thought?: boolean }) => !p.thought)
+        .map((p: { text?: string }) => p.text || '').join('').trim();
+      if (reply) break;
+      console.error('[chat] празен отговор', model, 'finishReason:', cand?.finishReason, 'block:', j?.promptFeedback?.blockReason || '-', 'usage:', JSON.stringify(j?.usageMetadata || {}).slice(0, 200));
+    } catch (e) {
+      console.error('[chat]', model, String(e).slice(0, 200));
     }
-    const reply = (j?.candidates?.[0]?.content?.parts || []).map((p: { text?: string }) => p.text || '').join('').trim();
-    if (!reply) return NextResponse.json({ ok: false, error: 'ai' }, { status: 502 });
-    // без markdown — звездички и решетки махаме, ако моделът все пак ги сложи
-    // без markdown: [текст](адрес) → адресът (на сайта — относителен), звездички и решетки — махаме
-    const clean = reply
-      .replace(/\[([^\]]*)\]\((https?:\/\/(?:www\.)?csop-varna\.bg)?([^)\s]*)\)/g, (_m: string, txt: string, own: string | undefined, url: string) => {
-        const path = own ? url || '/' : url;
-        return txt.startsWith('/') || txt === path ? path : `${txt} (${path})`;
-      })
-      .replace(/\*\*?|^#+\s*/gm, '');
-    return NextResponse.json({ ok: true, reply: clean });
-  } catch (e) {
-    console.error('[chat]', String(e).slice(0, 200));
-    return NextResponse.json({ ok: false, error: 'ai' }, { status: 502 });
   }
+  // статус 200 и при грешка: при 502/503/504 Cloudflare подменя отговора със своя страница
+  // и уиджетът не разбира причината (напр. „много въпроси“)
+  if (!reply) return NextResponse.json({ ok: false, error: busy ? 'busy' : 'ai' });
+
+  // без markdown: [текст](адрес) → адресът (на сайта — относителен), звездички и решетки — махаме
+  const clean = reply
+    .replace(/\[([^\]]*)\]\((https?:\/\/(?:www\.)?csop-varna\.bg)?([^)\s]*)\)/g, (_m: string, txt: string, own: string | undefined, url: string) => {
+      const path = own ? url || '/' : url;
+      return txt.startsWith('/') || txt === path ? path : `${txt} (${path})`;
+    })
+    .replace(/\*\*?|^#+\s*/gm, '');
+  return NextResponse.json({ ok: true, reply: clean });
 }

@@ -70,6 +70,7 @@ export default async function Footer({ lang = 'bg' }: { lang?: Lang }) {
             <p className="sf-name">ЦСОП Варна</p>
             <p>Център за специална образователна подкрепа. Обучение, специализирана подкрепа и рехабилитация за деца и младежи.</p>
             <a className="sf-fb" href={CONTACT.facebook} target="_blank" rel="noopener noreferrer">Facebook страница</a>
+            <p className="sf-partner">Родителите ни: <a href="https://zaedno.csop-varna.bg" target="_blank" rel="noopener">Сдружение „Заедно за тях“ ↗</a></p>
           </div>
 
           {groups.map((g, i) => (

@@ -9,6 +9,8 @@
 :root[data-theme="dark"] .sf-name { color: var(--ink); }
 .sf-brand p:not(.sf-name) { line-height: 1.55; max-width: 26em; }
 .sf-fb { display: inline-block; margin-top: 14px; font-weight: 600; border-bottom: 2px solid currentColor; }
+.sf-partner { margin-top: 12px; font-size: .95em; }
+.sf-partner a { font-weight: 600; }
 
 .sf-h { font-weight: 600; color: var(--paper); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 :root[data-theme="dark"] .sf-h { color: var(--ink); }

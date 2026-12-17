@@ -310,6 +310,20 @@ html.a11y-links a { text-decoration: underline !important; text-underline-offset
 .phones li > span b { display: block; font-weight: 600; }
 .phones li > span .muted { display: block; font-size: calc(15px * var(--fs, 1)); }
 .phones a { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--blue-ink); }
+.phones .ph-num { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Viber до основния номер (служебният телефон на центъра има Viber) */
+.viber-link, .phones a.viber-link { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 6px; border-radius: var(--r-pill); background: #7360f2; color: #fff; font-weight: 600; font-size: calc(13px * var(--fs, 1)); line-height: 1.6; white-space: nowrap; text-decoration: none; vertical-align: middle; }
+a.viber-link, a.viber-link:hover { color: #fff !important; text-decoration: none !important; }
+.viber-link:hover { background: #5b48d6; }
+.viber-link svg { width: 16px; height: 16px; fill: #fff; stroke: none; flex-shrink: 0; }
+.viber-link .vl-ph { fill: #7360f2; }
+.viber-note { margin-top: 16px; color: var(--ink-2); line-height: 1.7; }
+.viber-note .viber-link { margin-right: 8px; }
+.viber-note > a:not(.viber-link) { font-weight: 600; color: var(--blue-ink); }
+.tb-viber { font-size: calc(12px * var(--fs, 1)); padding: 1px 8px 1px 5px; margin-left: calc(10px - clamp(16px, 2vw, 32px)); }
+.tb-viber svg { width: 14px; height: 14px; }
+.sf-phone { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .big-line { font-size: calc(19px * var(--fs, 1)); font-weight: 600; overflow-wrap: anywhere; }
 .big-line a { color: var(--blue-ink); }
 .map-frame { border-radius: var(--r-lg); overflow: hidden; height: clamp(320px, 40vw, 460px); background: var(--sky); }

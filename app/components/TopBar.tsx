@@ -1,5 +1,6 @@
 import { getSiteInfo } from '../../lib/siteinfo';
 import LangSwitch from './LangSwitch';
+import ViberLink from './ViberLink';
 import type { Lang } from '../../lib/lang';
 
 // Тънкият горен ред над менюто: телефон, имейл, работно време и сигнали.
@@ -14,6 +15,7 @@ export default async function TopBar({ lang = 'bg' }: { lang?: Lang }) {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" /></svg>
             {contact.phone}
           </a>
+          <ViberLink phone={contact.phone} lang={lang} className="tb-viber" />
           <a href={`mailto:${contact.email}`} className="tb-item tb-mail">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6" /></svg>
             {contact.email}

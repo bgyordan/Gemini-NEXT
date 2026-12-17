@@ -2,6 +2,7 @@ import ContactForm from '../../components/ContactForm';
 import PageHero from '../../components/PageHero';
 import MapEmbed from '../../kontakti/MapEmbed';
 import { getSiteInfo } from '../../../lib/siteinfo';
+import ViberLink from '../../components/ViberLink';
 import { alternates } from '../../../lib/lang';
 import { enDays, enContact } from '../../../lib/en';
 
@@ -35,11 +36,17 @@ export default async function EnContacts() {
                 return (
                 <li key={p.name + p.phone}>
                   <span><b>{c.name}</b><span className="muted">{c.role}</span></span>
-                  <a href={p.href}>{p.phone}</a>
+                  <span className="ph-num">
+                    <a href={p.href}>{p.phone}</a>
+                    {p.href === CONTACT.phoneHref && <ViberLink phone={p.phone} lang="en" />}
+                  </span>
                 </li>
                 );
               })}
             </ul>
+            <p className="viber-note">
+              <ViberLink phone={CONTACT.phone} lang="en" /> Our number <a href={CONTACT.phoneHref}>{CONTACT.phone}</a> is also on Viber – you can message us there.
+            </p>
             <h2 style={{ margin: '36px 0 12px' }}>E-mail</h2>
             <p className="big-line"><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
             <p className="muted" style={{ marginTop: 16, maxWidth: '34em' }}>

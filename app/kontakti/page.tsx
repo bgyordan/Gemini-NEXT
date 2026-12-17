@@ -2,6 +2,7 @@ import ContactForm from '../components/ContactForm';
 import PageHero from '../components/PageHero';
 import MapEmbed from './MapEmbed';
 import { getSiteInfo } from '../../lib/siteinfo';
+import ViberLink from '../components/ViberLink';
 
 import { alternates } from '../../lib/lang';
 
@@ -33,10 +34,16 @@ export default async function ContactsPage() {
               {phones.map((p) => (
                 <li key={p.name + p.phone}>
                   <span><b>{p.name}</b><span className="muted">{p.role}</span></span>
-                  <a href={p.href}>{p.phone}</a>
+                  <span className="ph-num">
+                    <a href={p.href}>{p.phone}</a>
+                    {p.href === CONTACT.phoneHref && <ViberLink phone={p.phone} />}
+                  </span>
                 </li>
               ))}
             </ul>
+            <p className="viber-note">
+              <ViberLink phone={CONTACT.phone} /> Номерът <a href={CONTACT.phoneHref}>{CONTACT.phone}</a> е и във Viber – можете да ни пишете там.
+            </p>
             <h2 style={{ margin: '36px 0 12px' }}>Имейл</h2>
             <p className="big-line"><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
           </div>

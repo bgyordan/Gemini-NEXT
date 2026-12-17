@@ -1,6 +1,7 @@
 import { NAV } from './nav';
 import { getSiteInfo } from '../../lib/siteinfo';
 import LastUpdated from './LastUpdated';
+import ViberLink from './ViberLink';
 import './footer.css';
 import type { Lang } from '../../lib/lang';
 
@@ -40,7 +41,7 @@ export default async function Footer({ lang = 'bg' }: { lang?: Lang }) {
               <address>
                 7 Petko Staynov Str.<br />9000 Varna, Bulgaria
               </address>
-              <p><a href={CONTACT.phoneHref}>{CONTACT.phone}</a></p>
+              <p className="sf-phone"><a href={CONTACT.phoneHref}>{CONTACT.phone}</a> <ViberLink phone={CONTACT.phone} lang="en" /></p>
               <p><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
               <p className="sf-hours">Mon – Fri, {HOURS.center}</p>
             </div>
@@ -97,7 +98,7 @@ export default async function Footer({ lang = 'bg' }: { lang?: Lang }) {
             <address>
               {CONTACT.address}<br />{CONTACT.city}
             </address>
-            <p><a href={CONTACT.phoneHref}>{CONTACT.phone}</a></p>
+            <p className="sf-phone"><a href={CONTACT.phoneHref}>{CONTACT.phone}</a> <ViberLink phone={CONTACT.phone} /></p>
             <p><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
             <p className="sf-hours">Пон – пет, {HOURS.center}</p>
           </div>

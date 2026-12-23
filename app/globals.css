@@ -438,3 +438,39 @@ a.viber-link, a.viber-link:hover { color: #fff !important; text-decoration: none
 :root[data-theme="dark"] .hx::before, .dark .hx::before,
 :root[data-theme="dark"] .home-dots span, .dark .home-dots span,
 :root[data-theme="dark"] .ph-dots span, .dark .ph-dots span { --sh: rgba(0, 0, 0, .5); }
+
+/* =====================================================================
+   Леки ефекти (2026-12) — само с CSS, без скрито съдържание.
+   Браузър, който не ги поддържа, просто показва страницата както досега.
+   При „намалено движение“ всичко е изключено.
+   ===================================================================== */
+
+/* плавно преливане между страниците (View Transitions между документи) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* тънка лента най-горе в цветовете на логото — колко от страницата е прочетено */
+  @supports (animation-timeline: scroll()) {
+    body::before { content: ""; position: fixed; z-index: 1000; inset: 0 0 auto 0; height: 3px; pointer-events: none;
+      background: linear-gradient(90deg, var(--brand-orange), var(--brand-lime) 50%, var(--brand-blue));
+      transform-origin: 0 50%; transform: scaleX(0);
+      animation: read-progress linear both; animation-timeline: scroll(root); }
+    @keyframes read-progress { to { transform: scaleX(1); } }
+  }
+
+  /* заглавията на секциите и редовете от списъци изплуват леко, когато влязат в екрана */
+  @supports (animation-timeline: view()) {
+    .hs-head, .sec-head, .hx-steplist > li, .hx-v, .hn-cards > li, .link-list > a, .vals > .val, .timeline > li, .ab-photos, .hn-feat, .hn-events {
+      animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .hx-steplist > li:nth-child(2), .hx-v:nth-child(2), .hn-cards > li:nth-child(2), .vals > .val:nth-child(2) { animation-range: entry 6% entry 61%; }
+    .hx-steplist > li:nth-child(3), .hx-v:nth-child(3), .hn-cards > li:nth-child(3), .vals > .val:nth-child(3) { animation-range: entry 12% entry 67%; }
+    .hx-v:nth-child(4), .vals > .val:nth-child(4) { animation-range: entry 18% entry 73%; }
+    @keyframes rise-in { from { opacity: 0; translate: 0 28px; } }
+  }
+}
+
+/* бутоните: мека сянка при посочване */
+.btn { transition: transform .2s cubic-bezier(.2, .8, .2, 1), background .2s, box-shadow .25s, border-color .2s; }
+.btn:hover { box-shadow: 0 14px 28px -16px rgba(12, 38, 56, .55); }
+.btn:active { transform: translateY(0) scale(.98); }

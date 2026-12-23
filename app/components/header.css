@@ -99,9 +99,12 @@ a.tb-item:hover { color: #fff; text-decoration: underline; text-underline-offset
   .sh-nav, .sh-bar > .sh-donate { display: none; }
   .sh-menu { display: inline-block; }
 }
+@media (max-width: 1180px) { .tb-hours { display: none; } }
 @media (max-width: 900px) {
   .tb-mail, .tb-hours { display: none; }
 }
+/* на тесен телефон „Подаване на сигнали“ не се побира до телефона и Viber — остава в менюто и във футъра */
+@media (max-width: 560px) { .tb-sig { display: none; } }
 @media (max-width: 680px) {
   .site-head { padding-block: 8px; }
   .site-head > .wrap.sh-bar { width: calc(100% - 20px); }

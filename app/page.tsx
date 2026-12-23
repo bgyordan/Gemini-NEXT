@@ -8,7 +8,6 @@ const DAISY_B = daisyPolygon(11, 21), DAISY_B_BACK = daisyPolygon(11, 1021);
 import { getSiteInfo } from '../lib/siteinfo';
 import PhotoBand from './components/PhotoBand';
 import HeroPointer from './components/HeroPointer';
-import HeroKnockout from './components/HeroKnockout';
 import SectionJoin from './components/SectionJoin';
 import Handprints, { HandDefs } from './components/Handprints';
 import '@fontsource-variable/caveat';
@@ -74,17 +73,27 @@ export default async function Home() {
            Отдолу — трите неща, за които идва родителят: услуги, записване, контакт. ===== */}
       <section className="hx">
         <HeroPointer />
-        <HeroKnockout />
         <div className="wrap hx-grid">
           <div className="hx-in">
             <h1 className="hx-title">
               <span className="hx-script"><span>Вярваме, че</span></span>
-              <span className="hx-line"><span>посоката, в която се движим, е по‑важна от скоростта.</span></span>
+              <span className="hx-line"><span><em className="hx-mark">посоката</em>, в която се движим, е по‑важна от скоростта.</span></span>
             </h1>
             <p className="hx-lead">
               Център за специална образователна подкрепа във Варна. Обучение, терапия и рехабилитация
               за деца и младежи със специални образователни потребности.
             </p>
+            {/* две ясни действия още в първия екран: разговор и посещение */}
+            <div className="hx-cta">
+              <a className="btn btn-ink hx-call" href={info.contact.phoneHref}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" /></svg>
+                {info.contact.phone}
+              </a>
+              <a className="btn btn-ghost hx-visit" href="/priem/poseshtenie">
+                Елате на посещение
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+              </a>
+            </div>
           </div>
 
           <div className="hx-clover" aria-hidden="true">
@@ -100,6 +109,8 @@ export default async function Home() {
             <i className="pt-mark pt-m1" />
             <i className="pt-mark pt-m2" />
             <div className="cl-core"><span /></div>
+            {/* „стъклена“ бележка върху най-голямата снимка — същото число като в блока под херото */}
+            <div className="pt-stat"><b>150+</b><span>деца и младежи,<br />всяко със свой план</span></div>
           </div>
         </div>
 
